@@ -13,7 +13,7 @@ class PS_PolyZoneTrigger : SCR_BaseTriggerEntity
 	[Attribute("0")]
 	bool m_bReversed;
 	
-	[Attribute("0")]
+	[Attribute("1")]
 	bool m_bAliveOnly;
 	
 	[Attribute("")]
