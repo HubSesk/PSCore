@@ -262,8 +262,26 @@ class PS_PolyZone : ScriptComponent
 		}
 	}
 
+	/**
+	 * @issue BUG-123
+	 * @cause OnDelete did not unsubscribe map open/close callbacks or cancel pending UpdatePolygon callqueue timer.
+	 * @solution Remove CreateMapWidget/DeleteMapWidget from m_MapEntity (with null-guard) and cancel UpdatePolygon in OnDelete.
+	 */
 	override void OnDelete(IEntity owner)
 	{
+		if (GetGame() && GetGame().GetCallqueue())
+			GetGame().GetCallqueue().Remove(UpdatePolygon);
+
+		if (m_MapEntity)
+		{
+			ScriptInvokerBase<MapConfigurationInvoker> onMapOpen = m_MapEntity.GetOnMapOpen();
+			if (onMapOpen)
+				onMapOpen.Remove(CreateMapWidget);
+			ScriptInvokerBase<MapConfigurationInvoker> onMapClose = m_MapEntity.GetOnMapClose();
+			if (onMapClose)
+				onMapClose.Remove(DeleteMapWidget);
+		}
+
 		if (s_aInstances)
 			s_aInstances.RemoveItem(this);
 

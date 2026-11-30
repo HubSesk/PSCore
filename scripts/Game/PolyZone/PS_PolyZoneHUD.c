@@ -39,12 +39,18 @@ class PS_PolyZoneHUD : SCR_InfoDisplay
 		else m_wVignette.SetOpacity(Math.Clamp(m_wVignette.GetOpacity() - timeSlice * 5.0, 0, 1));
 	}
 	
+	/**
+	 * @issue BUG-116
+	 * @cause HideAll() called HideEffect(id) while iterating m_mEffects, mutating the map during foreach.
+	 * @solution Collect effect IDs into a temporary array before calling HideEffect().
+	 */
 	void HideAll()
 	{
+		array<int> ids = {};
 		foreach (int id, PS_PolyZoneEffectHUD effectHUD : m_mEffects)
-		{
+			ids.Insert(id);
+		foreach (int id : ids)
 			HideEffect(id);
-		}
 	}
 	
 	void ShowEffect(PS_EffectContainer effect)
