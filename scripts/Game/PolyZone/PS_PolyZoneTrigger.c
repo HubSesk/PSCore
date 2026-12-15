@@ -24,6 +24,10 @@ class PS_PolyZoneTrigger : SCR_BaseTriggerEntity
 	
 	[Attribute("0", UIWidgets.CheckBox, "Enable debug log")]
 	bool m_bDebug;
+
+	//! Mission-managed boundary state, set on the server before squad spawn (see ConfigureManagedZone).
+	protected bool m_bZoneManaged;
+	protected bool m_bZoneAllowed;
 	
 	//------------------------------------------------------------------------------------------------
 	protected void PrintDebug(string message)
@@ -75,6 +79,18 @@ class PS_PolyZoneTrigger : SCR_BaseTriggerEntity
 		}
 	}
 	
+	//------------------------------------------------------------------------------------------------
+	//! Marks this trigger as a mission-managed boundary; penalty applies only when allowed.
+	//! Vehicle/Turret belong in the instance ClassesFilter (PolyZone_Border.et); no runtime class registration.
+	void ConfigureManagedZone(bool allowed)
+	{
+		if (!Replication.IsServer())
+			return;
+
+		m_bZoneManaged = true;
+		m_bZoneAllowed = allowed;
+	}
+
 	//------------------------------------------------------------------------------------------------
 	//! Evaluates whether the entity should currently suffer the zone penalty
 	bool ShouldEntityHaveEffect(IEntity ent)
